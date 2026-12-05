@@ -1,0 +1,11 @@
+.vs/
+**/[Bb]in/
+**/[Oo]bj/
+TestResults/
+*.user
+*.suo
+*.pubxml
+*.pubxml.user
+*.publishsettings
+.env
+.env.*

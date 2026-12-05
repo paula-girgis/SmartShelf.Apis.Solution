@@ -1,0 +1,6 @@
+@SmartShelf.Apis_HostAddress = http://localhost:5059
+
+GET {{SmartShelf.Apis_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
