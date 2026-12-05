@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace SmartShelf.Core.Entities
 {
-    class BaseEntity
+   public abstract class BaseEntity
     {
         public int Id { get; set; }
     }
