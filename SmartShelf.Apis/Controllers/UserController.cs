@@ -1,3 +1,4 @@
+using SmartShelf.Service;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -238,11 +239,23 @@ namespace SmartShelf.Apis.Controllers
         public async Task<IActionResult> UploadProfilePicture(IFormFile file)
         {
 
-            var result = await photoService.UploadImageAsync(file);
-            if (string.IsNullOrEmpty(result))
-                return BadRequest("Upload failed");
+            try
+            {
+                var result = await photoService.UploadImageAsync(file);
+                if (string.IsNullOrEmpty(result))
+                    return BadRequest("Upload failed");
 
-            return Ok(new { url = result });
+                return Ok(new { url = result });
+            }
+            catch (CloudinaryUploadException error)
+            {
+                return StatusCode(StatusCodes.Status502BadGateway, new
+                {
+                    message = "The image provider rejected the upload.",
+                    providerStatus = error.ProviderStatus,
+                    reason = error.Reason
+                });
+            }
         }
         #endregion
     }

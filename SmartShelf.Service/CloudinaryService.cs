@@ -55,6 +55,7 @@ namespace SmartShelf.Service
                     new EventId(7301, "CloudinaryUploadRejected"),
                     "Cloudinary upload rejected. Provider status {ProviderStatus}; reason {Reason}.",
                     (int)uploadResult.StatusCode, reason);
+                throw new CloudinaryUploadException((int)uploadResult.StatusCode, reason);
             }
 
             return uploadResult.SecureUrl?.AbsoluteUri;
