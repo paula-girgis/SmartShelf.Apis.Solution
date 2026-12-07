@@ -7,6 +7,7 @@ using CloudinaryDotNet;
 using CloudinaryDotNet.Actions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using SmartShelf.Core.Interfaces;
 
 namespace SmartShelf.Service
@@ -15,9 +16,12 @@ namespace SmartShelf.Service
     {
         private readonly IConfiguration configuration;
 
-        public CloudinaryService(IConfiguration configuration)
+        private readonly ILogger<CloudinaryService> logger;
+
+        public CloudinaryService(IConfiguration configuration, ILogger<CloudinaryService> logger)
         {
             this.configuration = configuration;
+            this.logger = logger;
         }
 
         public async Task<string?> UploadImageAsync(IFormFile file)
@@ -37,6 +41,22 @@ namespace SmartShelf.Service
                 Transformation = new Transformation().Width(300).Height(300).Crop("fill")
             };
             ImageUploadResult uploadResult = await cloudinary.UploadAsync(UploadImage);
+            if (uploadResult.SecureUrl is null)
+            {
+                var message = uploadResult.Error?.Message ?? string.Empty;
+                var reason = message.Contains("invalid signature", StringComparison.OrdinalIgnoreCase)
+                    ? "invalid-signature"
+                    : message.Contains("api key", StringComparison.OrdinalIgnoreCase)
+                        ? "api-key-rejected"
+                        : message.Contains("cloud name", StringComparison.OrdinalIgnoreCase)
+                            ? "cloud-name-rejected"
+                            : "unclassified";
+                logger.LogWarning(
+                    new EventId(7301, "CloudinaryUploadRejected"),
+                    "Cloudinary upload rejected. Provider status {ProviderStatus}; reason {Reason}.",
+                    (int)uploadResult.StatusCode, reason);
+            }
+
             return uploadResult.SecureUrl?.AbsoluteUri;
 
         }
